@@ -1,5 +1,8 @@
+
 from email.utils import parseaddr
+from urllib.parse import urlparse
 import re
+import unicodedata
 
 
 SUSPICIOUS_KEYWORDS = [
@@ -24,30 +27,59 @@ SUSPICIOUS_KEYWORDS = [
 ]
 
 
+def normalize_text(text):
+    """Türkçe karakterleri normalize ederek metni karşılaştırılabilir yapar."""
+    text = str(text or "").lower()
+    text = text.replace("ı", "i")
+
+    text = unicodedata.normalize("NFKD", text)
+
+    text = "".join(
+        char for char in text
+        if not unicodedata.combining(char)
+    )
+
+    return text
+
+
 def make_decision(analysis_result):
 
     email = analysis_result.get("email", {})
-    urls = analysis_result.get("urls", [])
-    pmg = analysis_result.get("pmg", {})
-    virustotal = analysis_result.get("virustotal", [])
+    urls = analysis_result.get("urls", []) or []
+    pmg = analysis_result.get("pmg", {}) or {}
+    virustotal = analysis_result.get("virustotal", []) or []
 
     reasons = []
     risk_score = 0
-    email = analysis_result.get("email", {})
-    urls = analysis_result.get("urls", [])
-    pmg = analysis_result.get("pmg", {})
-    virustotal = analysis_result.get("virustotal", [])
 
+    # 1. E-posta bilgileri
     subject = email.get("subject", "") or ""
     sender = email.get("sender", "") or ""
-    # 0. Gönderen adresi analizi
-    sender_email = parseaddr(sender)[1].lower()
 
+    body = (
+        (email.get("text_body", "") or "")
+        + " "
+        + (email.get("html_body", "") or "")
+    )
+
+    # Gönderenin görünen adı da analize dahil edilir.
+    sender_name, sender_email = parseaddr(sender)
+    sender_email = sender_email.lower()
+
+    content = normalize_text(
+        subject + " " + sender_name + " " + sender + " " + body
+    )
+
+    # 2. Gönderen adresi analizi
     if not sender_email or "@" not in sender_email:
         risk_score += 15
-        reasons.append("Gönderen e-posta adresi doğrulanamadı.")
+        reasons.append(
+            "Gönderen e-posta adresi doğrulanamadı."
+        )
+
     else:
         sender_domain = sender_email.split("@")[-1]
+        domain_name = sender_domain.split(".")[0]
 
         suspicious_patterns = [
             r"\d{4,}",
@@ -56,111 +88,182 @@ def make_decision(analysis_result):
         ]
 
         if any(
-            re.search(pattern, sender_domain.split(".")[0])
+            re.search(pattern, domain_name)
             for pattern in suspicious_patterns
         ):
             risk_score += 15
             reasons.append(
                 "Gönderen alan adında şüpheli karakter örüntüsü var."
-            ) 
-    # 1. E-posta içeriği
-    subject = email.get("subject", "") or ""
-    sender = email.get("sender", "") or ""
-    body = (
-        (email.get("text_body", "") or "")
-        + " "
-        + (email.get("html_body", "") or "")
-    )
+            )
 
-    content = (subject + " " + body).lower()
+    # 3. Şüpheli kelime analizi
+    normalized_keywords = [
+        normalize_text(keyword)
+        for keyword in SUSPICIOUS_KEYWORDS
+    ]
 
     detected_keywords = [
         keyword
-        for keyword in SUSPICIOUS_KEYWORDS
-        if keyword in content
+        for keyword, normalized_keyword
+        in zip(SUSPICIOUS_KEYWORDS, normalized_keywords)
+        if normalized_keyword in content
     ]
 
     if detected_keywords:
         risk_score += min(50, len(detected_keywords) * 30)
+
         reasons.append(
             "Şüpheli e-posta ifadeleri: "
             + ", ".join(detected_keywords)
         )
-    # Gönderen ve URL alan adı karşılaştırması
+
+    # 4. Para miktarı ve ödül analizi
+    money_pattern = r"\b\d[\d.,]*\s*(tl|₺|try|usd|eur)\b"
+
+    has_money_amount = bool(
+        re.search(money_pattern, content)
+    )
+
+    reward_terms = [
+        "kazandiniz",
+        "odul",
+        "hediye",
+        "para kazanin",
+        "tanimlandi"
+    ]
+
+    has_reward_context = any(
+        term in content
+        for term in reward_terms
+    )
+
+    if has_money_amount and has_reward_context:
+        risk_score += 20
+
+        reasons.append(
+            "Para miktarı ile ödül/kazanç ifadesi birlikte tespit edildi."
+        )
+
+    # 5. Gönderen ve URL alan adı karşılaştırması
     if sender_email and "@" in sender_email:
+
         sender_domain = sender_email.split("@")[-1]
 
         for url_item in urls:
-            url_domain = url_item.get("registered_domain", "")
+
+            url_domain = (
+                url_item.get("registered_domain", "")
+                or url_item.get("domain", "")
+            )
 
             if not url_domain:
-                url_domain = url_item.get("domain", "")
+                continue
 
-            if url_domain and sender_domain not in url_domain:
+            url_domain = url_domain.lower()
+
+            if sender_domain != url_domain:
                 risk_score += 5
+
                 reasons.append(
                     f"Gönderen ve bağlantı alan adı farklı: "
                     f"{sender_domain} / {url_domain}"
                 )
+
                 break
-    # 2. URL analizi
+
+    # 6. URL risk analizi
     max_url_risk = max(
-        (url.get("risk_score", 0) for url in urls),
+        (
+            url.get("risk_score", 0) or 0
+            for url in urls
+        ),
         default=0
     )
 
     if max_url_risk >= 70:
         risk_score += 70
-        reasons.append("Yüksek riskli URL tespit edildi.")
+        reasons.append(
+            "Yüksek riskli URL tespit edildi."
+        )
 
     elif max_url_risk >= 30:
         risk_score += 30
-        reasons.append("Orta seviyede URL riski tespit edildi.")
+        reasons.append(
+            "Orta seviyede URL riski tespit edildi."
+        )
 
     elif max_url_risk >= 15:
         risk_score += 15
-        reasons.append("Şüpheli URL özellikleri tespit edildi.")
+        reasons.append(
+            "Şüpheli URL özellikleri tespit edildi."
+        )
 
-    # 3. PMG SpamAssassin puanı
+    # 7. PMG SpamAssassin analizi
     pmg_score = pmg.get("spam_score")
 
     if pmg_score is not None:
-        if pmg_score >= 10:
-            risk_score += 50
-            reasons.append("PMG spam puanı çok yüksek.")
 
-        elif pmg_score >= 5:
-            risk_score += 25
-            reasons.append("PMG spam puanı yüksek.")
+        try:
+            pmg_score = float(pmg_score)
 
-    # 4. VirusTotal sonucu
+            if pmg_score >= 10:
+                risk_score += 50
+                reasons.append(
+                    "PMG spam puanı çok yüksek."
+                )
+
+            elif pmg_score >= 5:
+                risk_score += 25
+                reasons.append(
+                    "PMG spam puanı yüksek."
+                )
+
+        except (ValueError, TypeError):
+            reasons.append(
+                "PMG spam puanı sayısal olarak okunamadı."
+            )
+
+    # 8. VirusTotal analizi
     malicious_count = 0
 
     if isinstance(virustotal, dict):
         virustotal = [virustotal]
 
     for result in virustotal:
-        if isinstance(result, dict):
-            malicious_count += result.get("malicious", 0) or 0
+
+        if not isinstance(result, dict):
+            continue
+
+        try:
+            malicious_count += int(
+                result.get("malicious", 0) or 0
+            )
+        except (ValueError, TypeError):
+            continue
 
     if malicious_count > 0:
         risk_score = max(risk_score, 100)
+
         reasons.append(
             "VirusTotal zararlı URL tespit etti."
         )
 
-    # 5. Karar
-    risk_score = min(risk_score, 100)
+    # 9. Nihai risk puanı
+    risk_score = min(max(risk_score, 0), 100)
 
+    # 10. Karar mekanizması
     if malicious_count > 0 or risk_score >= 70:
+
         decision = "QUARANTINE"
         label = "Yüksek Risk / Karantinaya Al"
 
     elif risk_score >= 30:
+
         decision = "TAG"
         label = "Şüpheli / İnceleme Gerekli"
 
     else:
+
         decision = "DELIVER"
         label = "Düşük Risk / Teslim Et"
 

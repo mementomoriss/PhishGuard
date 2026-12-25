@@ -1,6 +1,12 @@
 import os
 import base64
 import requests
+from pathlib import Path
+from dotenv import load_dotenv
+
+# Proje ana dizinindeki .env dosyasını yükle
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+load_dotenv(PROJECT_ROOT / ".env")
 
 
 def virustotal_url_scan(url):
