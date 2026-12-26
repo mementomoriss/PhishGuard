@@ -1,0 +1,28 @@
+# dependencies
+/node_modules/
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# testing
+/coverage/
+/test-results/
+/playwright-report/
+/blob-report/
+
+# local environment (never commit real values)
+.env*
+!.env.example
+
+# vercel cli
+.vercel
+
+# misc
+.DS_Store
+npm-debug.log*
+
+# The repository ignores *.eml; these synthetic demo messages are the exception.
+!/samples/*.eml

@@ -1,0 +1,45 @@
+{
+  "email": {
+    "sender": "Kampanya Merkezi <info@kampanya-merkezi.example>",
+    "recipient": "user@example.com",
+    "subject": "Ücretsiz kargo fırsatı bugün bitiyor",
+    "date": "Tue, 22 Dec 2026 09:14:00 +0300",
+    "message_id": "<promo-7731@kampanya-merkezi.example>"
+  },
+  "pmg": {
+    "spam_level": "Spam detection results:  2.3",
+    "spam_score": 2.3
+  },
+  "urls": [
+    {
+      "url": "http://firsat.example.net/kargo?utm_source=mail&utm_campaign=aralik",
+      "domain": "firsat.example.net",
+      "registered_domain": "example.net",
+      "protocol": "http",
+      "length": 67,
+      "domain_relation": "Karşılaştırılamadı",
+      "risk_score": 10,
+      "status": "Düşük yapısal risk",
+      "findings": [
+        "HTTP kullanılıyor"
+      ]
+    }
+  ],
+  "virustotal": [],
+  "attachments": [],
+  "summary": {
+    "url_count": 1,
+    "attachment_count": 0,
+    "pmg_spam_score": 2.3
+  },
+  "decision": {
+    "decision": "TAG",
+    "label": "Şüpheli / İnceleme Gerekli",
+    "risk_score": 55,
+    "reasons": [
+      "Şüpheli e-posta ifadeleri: ücretsiz, ucretsiz",
+      "Gönderen ve bağlantı alan adı farklı: kampanya-merkezi.example / example.net"
+    ]
+  },
+  "database_id": 34
+}

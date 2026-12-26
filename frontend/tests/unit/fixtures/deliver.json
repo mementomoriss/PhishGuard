@@ -1,0 +1,49 @@
+{
+  "email": {
+    "sender": "Ayşe Demir <ayse.demir@example.com>",
+    "recipient": "ekip@example.com",
+    "subject": "Pazartesi toplantı notları",
+    "date": "Tue, 22 Dec 2026 09:14:00 +0300",
+    "message_id": "<notes-20261222@example.com>"
+  },
+  "pmg": {
+    "spam_level": "Spam detection results:  0.1",
+    "spam_score": 0.1
+  },
+  "urls": [
+    {
+      "url": "https://docs.example.com/notes/42",
+      "domain": "docs.example.com",
+      "registered_domain": "example.com",
+      "protocol": "https",
+      "length": 33,
+      "domain_relation": "Karşılaştırılamadı",
+      "risk_score": 0,
+      "status": "Düşük yapısal risk",
+      "findings": []
+    }
+  ],
+  "virustotal": [],
+  "attachments": [
+    {
+      "filename": "gundem.txt",
+      "content_type": "application/octet-stream",
+      "size": 19,
+      "sha256": "405f2dfb7aa361187b559dad97e4ff821077d7ed94a41e23adb5de72755acf43"
+    }
+  ],
+  "summary": {
+    "url_count": 1,
+    "attachment_count": 1,
+    "pmg_spam_score": 0.1
+  },
+  "decision": {
+    "decision": "DELIVER",
+    "label": "Düşük Risk / Teslim Et",
+    "risk_score": 0,
+    "reasons": [
+      "Mevcut kontrollerde belirgin risk bulunmadı."
+    ]
+  },
+  "database_id": 33
+}

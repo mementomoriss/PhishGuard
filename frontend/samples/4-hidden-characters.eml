@@ -1,0 +1,30 @@
+From: "guvenlik@example.com" <bildirim@posta55012.example>
+To: user@example.com
+Subject: <img src=x onerror=alert(1)> =?utf-8?q?=C5=9Eifrenizi_do=C4=9Frulay?=
+ =?utf-8?q?=C4=B1n?=
+Date: Tue, 22 Dec 2026 09:14:00 +0300
+Message-ID: <verify-9020@posta55012.example>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============2842555228490173135=="
+
+--===============2842555228490173135==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Devam etmek i=C3=A7in:
+https://example.com:oturum@giris.example.net/dogrula?next=3Dhttps://example.c=
+om/hesap&id=3Da1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d=
+4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2=
+c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a1b2c3d4a=
+1b2c3d4
+https://=D0=B5xample.com/hesap
+
+--===============2842555228490173135==
+Content-Type: application/octet-stream
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename*=utf-8''fatura_%E2%80%AEfdp.exe
+MIME-Version: 1.0
+
+U3ludGhldGljIGRlbW8gYXR0YWNobWVudCwgbm90IGEgcHJvZ3JhbS4=
+
+--===============2842555228490173135==--

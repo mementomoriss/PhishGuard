@@ -1,0 +1,487 @@
+@import "tailwindcss" source("../");
+
+/*
+ * Design tokens. DESIGN.md explains the choices.
+ *
+ * Every colour is light-dark(light, dark), so both themes live side by side and
+ * a component never needs a `dark:` variant. Tailwind's own palette, type scale
+ * and shadows are switched off: a value that is not a token does not compile.
+ * tests/unit/tokens.test.ts checks the contrast of the pairs used in the app.
+ */
+@theme {
+  --color-*: initial;
+  --font-*: initial;
+  --font-weight-*: initial;
+  --text-*: initial;
+  --tracking-*: initial;
+  --leading-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+  --blur-*: initial;
+  --perspective-*: initial;
+  --container-*: initial;
+  --ease-*: initial;
+  --animate-*: initial;
+
+  /* Surfaces */
+  --color-canvas: light-dark(oklch(0.973 0.003 255), oklch(0.172 0.009 257));
+  --color-surface: light-dark(oklch(1 0 0), oklch(0.206 0.01 257));
+  --color-raised: light-dark(oklch(1 0 0), oklch(0.25 0.012 257));
+  --color-hover: light-dark(oklch(0.966 0.004 255), oklch(0.248 0.012 257));
+  --color-selected: light-dark(oklch(0.94 0.008 255), oklch(0.29 0.016 257));
+  --color-backdrop: light-dark(oklch(0.235 0.02 258 / 0.4), oklch(0.1 0.01 257 / 0.6));
+
+  /* Lines */
+  --color-line: light-dark(oklch(0.916 0.004 255), oklch(0.3 0.011 257));
+  --color-control: light-dark(oklch(0.64 0.012 257), oklch(0.545 0.014 257));
+  --color-track: light-dark(oklch(0.885 0.006 255), oklch(0.345 0.012 257));
+
+  /* Text */
+  --color-text: light-dark(oklch(0.235 0.02 258), oklch(0.95 0.004 255));
+  --color-muted: light-dark(oklch(0.47 0.016 257), oklch(0.755 0.012 257));
+  --color-faint: light-dark(oklch(0.535 0.014 257), oklch(0.665 0.013 257));
+
+  /* Brand: primary actions. Accent: links and selected text. */
+  --color-brand: light-dark(oklch(0.32 0.066 259), oklch(0.88 0.03 256));
+  --color-brand-hover: light-dark(oklch(0.39 0.075 259), oklch(0.94 0.018 256));
+  --color-on-brand: light-dark(oklch(0.985 0.003 255), oklch(0.215 0.03 259));
+  --color-accent: light-dark(oklch(0.5 0.14 257), oklch(0.765 0.1 254));
+
+  /* The logo. Its ring is the risk scale, in brighter tones of the decision colours. */
+  --color-logo-blue: light-dark(oklch(0.5 0.17 260), oklch(0.66 0.155 257));
+  --color-logo-green: light-dark(oklch(0.64 0.14 159), oklch(0.71 0.145 160));
+  --color-logo-amber: light-dark(oklch(0.76 0.16 70), oklch(0.79 0.155 74));
+  --color-logo-red: light-dark(oklch(0.57 0.205 27), oklch(0.63 0.2 26));
+
+  /* Decisions. The plain colour is for marks, -text for words, -tint for fills. */
+  --color-deliver: light-dark(oklch(0.61 0.12 162), oklch(0.7 0.13 163));
+  --color-deliver-text: light-dark(oklch(0.44 0.088 162), oklch(0.8 0.115 163));
+  --color-deliver-tint: light-dark(oklch(0.963 0.024 165), oklch(0.268 0.036 165));
+  --color-tag: light-dark(oklch(0.65 0.147 62), oklch(0.695 0.145 70));
+  --color-tag-text: light-dark(oklch(0.48 0.105 60), oklch(0.83 0.115 75));
+  --color-tag-tint: light-dark(oklch(0.966 0.032 80), oklch(0.285 0.042 70));
+  --color-quarantine: light-dark(oklch(0.5 0.185 27), oklch(0.59 0.2 25));
+  --color-quarantine-text: light-dark(oklch(0.475 0.18 27), oklch(0.775 0.125 22));
+  --color-quarantine-tint: light-dark(oklch(0.96 0.019 20), oklch(0.272 0.056 23));
+
+  /* Deleting. The plain colour fills the button that does it, -text and -tint the one that asks. */
+  --color-danger: light-dark(oklch(0.5 0.185 27), oklch(0.56 0.2 26));
+  --color-danger-hover: light-dark(oklch(0.435 0.165 27), oklch(0.5 0.18 26));
+  --color-on-danger: light-dark(oklch(1 0 0), oklch(1 0 0));
+  --color-danger-text: light-dark(oklch(0.475 0.18 27), oklch(0.7 0.18 24));
+  --color-danger-tint: light-dark(oklch(0.945 0.028 20), oklch(0.3 0.066 23));
+
+  /*
+   * Type. Sizes in rem so they follow the reader's browser setting. The fallback
+   * inside var() is for global-error.tsx, which has no layout to load the font.
+   */
+  --font-sans:
+    var(--font-open-sans, "Open Sans"), ui-sans-serif, system-ui, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --text-tab: 0.6875rem;
+  --text-tab--line-height: 0.875rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.25rem;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.375rem;
+  --text-lead: 1rem;
+  --text-lead--line-height: 1.5rem;
+  --text-section: 1rem;
+  --text-section--line-height: 1.5rem;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.75rem;
+  --text-figure: 1.75rem;
+  --text-figure--line-height: 2.25rem;
+  --text-verdict: 2rem;
+  --text-verdict--line-height: 2.5rem;
+  --text-score: 3.25rem;
+  --text-score--line-height: 1;
+
+  /* Shape. Flat panels; a shadow only lifts what floats above the page. */
+  --radius-chip: 4px;
+  --radius-control: 6px;
+  --radius-panel: 8px;
+  --radius-sheet: 1rem;
+  --shadow-overlay:
+    0 0 0 1px light-dark(oklch(0.235 0.02 258 / 0.08), oklch(1 0 0 / 0.1)),
+    0 12px 32px -8px light-dark(oklch(0.235 0.02 258 / 0.24), oklch(0 0 0 / 0.6));
+
+  /*
+   * Sizes. A control grows to 44px where the pointer is a finger, except on a phone. A cell is the
+   * distance between a frame and what stands in it, a page that between a phone's
+   * edge and the text. The safe distances keep clear of a notch, of rounded corners
+   * and of the bar at the bottom of an iPhone.
+   */
+  --spacing-control: var(--control-height);
+  --spacing-cell: 1rem;
+  --spacing-gutter: 1rem;
+  --spacing-rail: 5rem;
+  --spacing-sidebar: 14.5rem;
+  --spacing-topbar: 3rem;
+  --spacing-tabbar: var(--tab-bar);
+  --spacing-bottombar: var(--bottom-bar);
+  --spacing-safe-top: env(safe-area-inset-top, 0px);
+  --spacing-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --spacing-safe-left: env(safe-area-inset-left, 0px);
+  --spacing-safe-right: env(safe-area-inset-right, 0px);
+  --container-measure: 50rem;
+  --container-page: 92rem;
+  /*
+   * How wide a table has to be for its columns. In a narrower one they move under
+   * the first. It is the table that is measured, because what stands next to it
+   * leaves it more or less of the window.
+   */
+  --container-table-sm: 34rem;
+  --container-table-md: 46rem;
+  --container-table-lg: 52rem;
+
+  /*
+   * Motion. The skeleton waits 320 ms: React keeps it on screen for at least
+   * 300 ms, so with a shorter wait it would flash even for a fast answer.
+   */
+  --default-transition-duration: 100ms;
+  --default-transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --animate-appear: appear 160ms 320ms var(--ease-standard) both;
+  --animate-pulse: pulse 1.6s ease-in-out infinite;
+  /*
+   * A window opens under the finger. The second tap of a double tap must not press what is
+   * in it. second-tap.ts does the same for what was on the page before.
+   */
+  --animate-rise: rise 220ms var(--ease-standard), wait-for-finger 1ms 400ms backwards;
+  --animate-open: wait-for-finger 1ms 400ms backwards;
+  --animate-reveal: reveal 480ms var(--ease-standard) both;
+  --animate-sweep: sweep 1.4s linear infinite;
+  --animate-spin: spin 0.9s linear infinite;
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pulse {
+    50% {
+      opacity: 0.55;
+    }
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes wait-for-finger {
+    from {
+      pointer-events: none;
+    }
+  }
+  @keyframes reveal {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes sweep {
+    0%,
+    60%,
+    100% {
+      opacity: 0.18;
+    }
+    20% {
+      opacity: 1;
+    }
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+
+@layer base {
+  :root {
+    --control-height: 2.25rem;
+    color-scheme: light dark;
+  }
+  @media (pointer: coarse) {
+    :root {
+      --control-height: 2.75rem;
+    }
+  }
+  /*
+   * A phone has the measures people know from Instagram and Facebook, see DESIGN.md. What is
+   * pressed there reaches further than what is seen of it, see REACH_ON_PHONE in button.tsx.
+   */
+  @media (width < 48rem) {
+    :root {
+      --control-height: 2.25rem;
+      --tab-bar: 3.25rem;
+      --bottom-bar: calc(var(--tab-bar) + var(--spacing-safe-bottom));
+      --text-label--line-height: 1.125rem;
+      --text-body--line-height: 1.25rem;
+      --text-lead: 0.9375rem;
+      --text-lead--line-height: 1.25rem;
+      --text-section--line-height: 1.375rem;
+      --text-title--line-height: 1.625rem;
+      --text-figure: 1.5rem;
+      --text-figure--line-height: 1.75rem;
+      --text-verdict: 1.25rem;
+      --text-verdict--line-height: 1.625rem;
+      --text-score: 2rem;
+      --radius-control: 8px;
+      --radius-panel: 12px;
+    }
+    /* The line above the tabs says that the API cannot be reached. */
+    :root:has([data-connection-problem]) {
+      --bottom-bar: calc(var(--tab-bar) + var(--spacing-safe-bottom) + 2rem);
+    }
+  }
+  /* On its side it has little height, so the tabs are low there. */
+  @media (30rem <= width < 48rem) and (height < 30rem) {
+    :root {
+      --tab-bar: 2.75rem;
+    }
+  }
+  /* The names of the tabs stand two by two where they do not fit next to each other. */
+  @media (width < 17.5rem) {
+    :root {
+      --tab-bar: 5rem;
+    }
+  }
+  /* The bars scroll with the page where they would leave no room for it. */
+  @media (width < 48rem) and (height < 20rem) {
+    :root,
+    :root:has([data-connection-problem]) {
+      --bottom-bar: 0px;
+    }
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  html {
+    /* The colour of the page, because it shows where the scrollbar would be. */
+    background-color: var(--color-surface);
+    color: var(--color-text);
+    font-size: 100%;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    /* What can be pressed has a pressed look of its own, in its own shape. */
+    -webkit-tap-highlight-color: transparent;
+    scrollbar-color: var(--color-control) transparent;
+    /*
+     * The scrollbar's place stays free when there is nothing to scroll. Otherwise
+     * everything moves sideways between a short page and a long one.
+     */
+    scrollbar-gutter: stable;
+  }
+  /* Keeps a focused control clear of a message that stays in view. */
+  html:has([data-sticky-message]) {
+    scroll-padding-top: 8rem;
+  }
+  /* On a phone also of both bars, and there the message stands above the lower one. */
+  @media (width < 48rem) {
+    html {
+      scroll-padding-block: calc(var(--spacing-topbar) + var(--spacing-safe-top) + 0.75rem)
+        calc(var(--bottom-bar) + 0.75rem);
+      /* Pulling the page down would load the tab again and lose the results it holds. */
+      overscroll-behavior-y: contain;
+    }
+    html:has([data-sticky-message]) {
+      scroll-padding-top: calc(var(--spacing-topbar) + var(--spacing-safe-top) + 0.75rem);
+      scroll-padding-bottom: calc(var(--bottom-bar) + 7rem);
+    }
+  }
+  body {
+    min-height: 100dvh;
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Only for the keyboard: a mouse click draws nothing around a button or link. */
+  :focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 2px;
+  }
+  /*
+   * Nothing appears around a field or list either: the outline covers its own
+   * border and darkens it. Browsers would do that after a click as well, where it
+   * looks like a flash. focus-mode.tsx tells the two apart.
+   */
+  input:not([type="checkbox"]):focus-visible,
+  select:focus-visible {
+    outline-width: 1px;
+    outline-offset: -1px;
+  }
+  [data-focus-by="pointer"] :is(input:not([type="checkbox"]), select):focus-visible {
+    outline: none;
+  }
+  /* Focused by script to move a screen reader there, not a control. */
+  [tabindex="-1"]:focus-visible {
+    outline: none;
+  }
+  ::selection {
+    background-color: color-mix(in oklab, var(--color-accent) 24%, transparent);
+  }
+
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label:has(input:not(:disabled)) {
+    cursor: pointer;
+  }
+  /* Two quick taps press twice. They do not zoom. */
+  a,
+  button,
+  summary,
+  select,
+  label {
+    touch-action: manipulation;
+  }
+  /* iOS zooms into a field whose text is smaller than 16px. */
+  @media (pointer: coarse) {
+    input,
+    select {
+      font-size: 1rem;
+    }
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  dialog::backdrop {
+    background-color: var(--color-backdrop);
+  }
+  /*
+   * The page behind an open window does not scroll. Its backdrop leaves out the
+   * scrollbar's place, which gets the same shade as the page's own background.
+   */
+  html:has(dialog:modal) {
+    overflow: hidden;
+    background-color: light-dark(
+      color-mix(in srgb, oklch(0.235 0.02 258) 40%, var(--color-surface)),
+      color-mix(in srgb, oklch(0.1 0.01 257) 60%, var(--color-surface))
+    );
+  }
+
+  /* Delays stay: without its own, the skeleton would flash for every quick answer. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after,
+    ::backdrop {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/*
+ * Forced colours remove the backgrounds that mark a selection and the shadows
+ * that set off what floats above the page. Outside the layers, because the
+ * utilities would win otherwise.
+ */
+@media (forced-colors: active) {
+  label:has(input[type="radio"]:checked),
+  nav a[aria-current],
+  nav a[aria-current] * {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    color: HighlightText;
+  }
+  label:has(input[type="radio"]:checked) {
+    outline-color: HighlightText;
+  }
+  dialog,
+  [popover],
+  [data-sticky-message] {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* A phone on its side has little height: there the top bar scrolls away. */
+@custom-variant short (@media (width >= 30rem) and (height < 30rem));
+
+/* A laptop's window enlarged to three times its size has even less: no bar stays in view. */
+@custom-variant low (@media (width < 48rem) and (height < 20rem));
+
+/* A phone whose page is enlarged to twice its size: nothing fits next to each other. */
+@custom-variant tiny (@media (width < 17.5rem));
+
+/*
+ * On a phone a section reaches from edge to edge, with a band of the ground above it.
+ * From a tablet on it stands free.
+ */
+@utility phone-section {
+  @media (width < 48rem) {
+    margin-inline: calc(var(--spacing-gutter) * -1);
+    border-top: 0.5rem solid var(--color-canvas);
+    padding: 1rem var(--spacing-gutter);
+  }
+}
+/* So does a list in it. One that ends the section leaves the closing line to the next band. */
+@utility phone-edge {
+  @media (width < 48rem) {
+    margin-inline: calc(var(--spacing-gutter) * -1);
+    .phone-section > &:last-child {
+      margin-bottom: -1rem;
+      border-bottom-width: 0;
+    }
+  }
+}
+
+/* Stacking order. Dialogs and popovers use the browser's top layer instead. */
+@utility z-sticky {
+  z-index: 10;
+}
+@utility z-skip-link {
+  z-index: 20;
+}
+
+/* Each tick of a waiting meter starts a little after the one before it. */
+@utility sweep-delay-* {
+  animation-delay: calc(--value(integer) * 70ms);
+}
+
+/*
+ * Text from an email. A capital I with serifs and a crossed zero keep "paypaI" and
+ * "paypal" or "0" and "O" apart, which is what a fake address counts on.
+ */
+@utility lookalikes-apart {
+  font-feature-settings: "ss03", "zero";
+}
+/* An address in it: set as close as other text, "rnicrosoft" reads like "microsoft". */
+@utility letters-apart {
+  letter-spacing: 0.04em;
+}
+
+/* Untrusted text and URLs may have no spaces at all. */
+@utility wrap-untrusted {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}

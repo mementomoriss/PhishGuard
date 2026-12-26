@@ -1,0 +1,30 @@
+From: =?utf-8?q?Ay=C5=9Fe?= Demir <ayse.demir@example.com>
+To: ekip@example.com
+Subject: Pazartesi =?utf-8?q?toplant=C4=B1_notlar=C4=B1?=
+Date: Tue, 22 Dec 2026 09:14:00 +0300
+Message-ID: <notes-20261222@example.com>
+X-SPAM-LEVEL: Spam detection results:  0.1
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============5037967246897976030=="
+
+--===============5037967246897976030==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Merhaba,
+
+Toplantı notlarını paylaşıyorum:
+https://docs.example.com/notes/42
+
+İyi çalışmalar,
+Ayşe
+
+--===============5037967246897976030==
+Content-Type: application/octet-stream
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="gundem.txt"
+MIME-Version: 1.0
+
+MS4gRHVydW0NCjIuIFBsYW4NCg==
+
+--===============5037967246897976030==--
