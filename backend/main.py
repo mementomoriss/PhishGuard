@@ -41,7 +41,10 @@ async def global_exception_handler(request, exc):
     )
 @app.on_event("startup")
 async def startup_event():
-    logger.info("PhishGuard API başlatıldı")
+    from backend.database.connection import engine, Base
+
+    Base.metadata.create_all(bind=engine)
+    logger.info("PhishGuard API başlatıldı ve veritabanı tabloları kontrol edildi")
 
 # React frontend bağlantısı
 app.add_middleware(
