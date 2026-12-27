@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { Suspense } from "react";
 import { PageHeader } from "@/components/ui/page-header";
+import { PmgQuarantine } from "@/features/quarantine/pmg-quarantine";
 import { quarantineHref } from "@/features/quarantine/page-href";
 import { Quarantine } from "@/features/quarantine/quarantine";
 import { parsePositiveInteger } from "@/lib/domain/positive-integer";
@@ -31,6 +33,9 @@ export default async function QuarantinePage({ searchParams }: PageProps<"/quara
         loadedAt={list.ok ? loadedAt : null}
       />
       <Quarantine list={list} page={page} pageSize={QUARANTINE_PAGE_SIZE} loadedAt={loadedAt} />
+      <Suspense fallback={<p className="mt-10 text-muted">PMG karantinası yükleniyor…</p>}>
+        <PmgQuarantine />
+      </Suspense>
     </>
   );
 }

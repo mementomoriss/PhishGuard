@@ -11,6 +11,7 @@ import type {
 } from "@/lib/domain/types";
 import { format, formatBytes } from "@/lib/format";
 import { t } from "@/lib/texts";
+import { z } from "zod";
 import { readServerConfig } from "./config";
 import { parseAnalysis } from "./parse-analysis";
 import {
@@ -25,6 +26,23 @@ import { readLimited } from "./read-limited";
 
 /** The only module that talks to the PhishGuard backend. */
 
+const PMG_TIMEOUT_MS = 30_000;
+
+const pmgSchema = z.object({
+  emails: z.array(
+    z.object({
+      id: z.string(),
+      sender: z.string().nullish(),
+      recipient: z.string().nullish(),
+      subject: z.string().nullish(),
+      risk_score: z.coerce.number().nullish(),
+      created_at: z.number().nullish(),
+    }),
+  ),
+});
+
+export type PmgEmail = z.infer<typeof pmgSchema>["emails"][number];
+
 const HEALTH_TIMEOUT_MS = 4_000;
 const RETRY_DELAY_MS = 300;
 /** The most the backend is expected to return; more than this is not read. */
@@ -33,6 +51,7 @@ const MAX_RESPONSE_BYTES = 8 * 1024 * 1024;
 interface RequestOptions extends Pick<RequestInit, "method" | "body"> {
   timeoutMs: number;
   signal?: AbortSignal;
+  headers?: Record<string, string>;
 }
 
 function transportError(error: unknown, callerSignal: AbortSignal | undefined): ApiError {
@@ -45,7 +64,7 @@ async function request(path: string, options: RequestOptions): Promise<Result<un
   const { backendUrl } = readServerConfig();
   if (!backendUrl) return fail("not_configured");
 
-  const { timeoutMs, signal: callerSignal, ...init } = options;
+  const { timeoutMs, signal: callerSignal, headers, ...init } = options;
   const timeout = AbortSignal.timeout(timeoutMs);
   const signal = callerSignal ? AbortSignal.any([callerSignal, timeout]) : timeout;
 
@@ -58,7 +77,7 @@ async function request(path: string, options: RequestOptions): Promise<Result<un
       cache: "no-store",
       // Following a redirect could send an email, or this server, somewhere else.
       redirect: "error",
-      headers: { Accept: "application/json" },
+      headers: { Accept: "application/json", ...headers },
     });
     const bytes = response.body
       ? await readLimited(response.body, MAX_RESPONSE_BYTES)
@@ -264,4 +283,23 @@ export async function analyzeEmail(
   const result = parseAnalysis(response.data, { virusTotalRequested: options.checkVirusTotal });
   if (!result.ok) logInvalidResponse("POST /analyze", result.error);
   return markInDoubt(result);
+}
+
+/**
+ * PMG'nin spam karantinası, salt okunur. Anahtar yalnızca sunucuda kalır.
+ * PMG'ye giriş ve kullanıcı başına sorgu yapıldığı için süre uzundur.
+ */
+export async function getPmgQuarantine(): Promise<Result<PmgEmail[]>> {
+  const apiKey = process.env.PHISHGUARD_INTERNAL_API_KEY?.trim();
+  if (!apiKey) return fail("not_configured");
+
+  const response = await request("/pmg/quarantine/list", {
+    method: "GET",
+    timeoutMs: PMG_TIMEOUT_MS,
+    headers: { "x-api-key": apiKey },
+  });
+  if (!response.ok) return response;
+
+  const parsed = pmgSchema.safeParse(response.data);
+  return parsed.success ? ok(parsed.data.emails) : fail("invalid_response");
 }
