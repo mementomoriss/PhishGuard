@@ -23,7 +23,11 @@ class Email(Base):
         DateTime(timezone=True),
         default=lambda: datetime.now(timezone.utc)
     )
-
+    delivery_status = Column(
+        String(30),
+        nullable=False,
+        default="PENDING"
+)
     analysis = relationship(
         "AnalysisResult",
         back_populates="email",

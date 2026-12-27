@@ -18,8 +18,6 @@ def save_analysis(result):
         urls = result.get("urls", [])
         attachments = result.get("attachments", [])
 
-        # Karar motorunun hesapladigi risk puanini kullan.
-        # Karar motorunda puan yoksa URL risk puanlarina geri don.
         if isinstance(decision_data, dict):
             risk_score = decision_data.get(
                 "risk_score",
@@ -36,18 +34,24 @@ def save_analysis(result):
             )
             decision = str(decision_data or "DELIVER")
 
-        # E-posta kaydini olustur.
+        # İlk teslimat durumu
+        delivery_status = (
+            "QUARANTINED"
+            if decision == "QUARANTINE"
+            else "PENDING"
+        )
+
         email = Email(
             message_id=email_data.get("message_id"),
             sender=email_data.get("sender"),
             recipient=str(email_data.get("recipient", "")),
             subject=email_data.get("subject"),
+            delivery_status=delivery_status,
         )
 
         db.add(email)
         db.flush()
 
-        # Analiz sonucunu kaydet.
         analysis = AnalysisResult(
             email_id=email.id,
             risk_score=int(risk_score or 0),
@@ -57,7 +61,6 @@ def save_analysis(result):
 
         db.add(analysis)
 
-        # E-postadaki URL'leri kaydet.
         for item in urls:
             email_url = EmailURL(
                 email_id=email.id,
@@ -67,7 +70,6 @@ def save_analysis(result):
             )
             db.add(email_url)
 
-        # E-posta eklerini kaydet.
         for item in attachments:
             attachment = EmailAttachment(
                 email_id=email.id,
@@ -80,6 +82,38 @@ def save_analysis(result):
         db.commit()
 
         return email.id
+
+    except Exception:
+        db.rollback()
+        raise
+
+    finally:
+        db.close()
+
+
+def update_delivery_status(email_id, status):
+    allowed_statuses = {
+        "PENDING",
+        "DELIVERED",
+        "QUARANTINED",
+        "FAILED",
+    }
+
+    if status not in allowed_statuses:
+        raise ValueError("Geçersiz teslimat durumu")
+
+    db = SessionLocal()
+
+    try:
+        email = db.query(Email).filter(
+            Email.id == email_id
+        ).first()
+
+        if email is None:
+            raise ValueError("E-posta kaydı bulunamadı")
+
+        email.delivery_status = status
+        db.commit()
 
     except Exception:
         db.rollback()

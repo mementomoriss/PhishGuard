@@ -1,14 +1,16 @@
+import os
 
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from fastapi import FastAPI, UploadFile, File, HTTPException, Query
+from fastapi import FastAPI, UploadFile, File, HTTPException, Query, Header
 from fastapi.middleware.cors import CORSMiddleware
 
-from sqlalchemy import func, desc
+from sqlalchemy import func, desc, inspect, text
 
 from engines.email_analyzer import analyze_email_file
 from backend.services.email_service import save_analysis
+from backend.services.pmg_service import PMGService
 from backend.database.connection import SessionLocal
 from backend.models.email import (
     Email,
@@ -20,6 +22,7 @@ from backend.core.logger import logger
 from fastapi.responses import JSONResponse
 from email import policy
 from email.parser import BytesParser
+
 app = FastAPI(
     title="PhishGuard API",
     description="E-posta güvenlik ve tehdit analiz sistemi",
@@ -41,7 +44,24 @@ async def global_exception_handler(request, exc):
     )
 @app.on_event("startup")
 async def startup_event():
-    logger.info("PhishGuard API başlatıldı")
+    from backend.database.connection import engine, Base
+
+    Base.metadata.create_all(bind=engine)
+
+    # create_all mevcut tabloya sütun eklemez; eksikse burada eklenir.
+    columns = {column["name"] for column in inspect(engine).get_columns("emails")}
+    if "delivery_status" not in columns:
+        with engine.begin() as connection:
+            connection.execute(text(
+                "ALTER TABLE emails ADD COLUMN delivery_status "
+                "VARCHAR(30) NOT NULL DEFAULT 'PENDING'"
+            ))
+            connection.execute(text(
+                "UPDATE emails SET delivery_status = 'QUARANTINED' WHERE id IN "
+                "(SELECT email_id FROM analysis_results WHERE decision = 'QUARANTINE')"
+            ))
+
+    logger.info("PhishGuard API başlatıldı ve veritabanı tabloları kontrol edildi")
 
 # React frontend bağlantısı
 app.add_middleware(
@@ -67,6 +87,23 @@ def health_check():
         "status": "healthy",
         "project": "PhishGuard"
     }
+
+
+@app.get("/pmg/health")
+def pmg_health():
+    try:
+        pmg = PMGService()
+        pmg.login(os.getenv("PMG_PASSWORD", ""))
+        pmg.get_version()
+        return {"connected": True}
+    except Exception as error:
+        logger.exception("PMG bağlantı testi başarısız")
+        response = getattr(error, "response", None)
+        return {
+            "connected": False,
+            "error": type(error).__name__,
+            "status": getattr(response, "status_code", None),
+        }
 
 
 # Dashboard istatistikleri
@@ -292,6 +329,44 @@ def get_email_detail(email_id: int):
     finally:
         db.close()
 # Karantinaya alınan e-postalar
+@app.get("/pmg/quarantine/list")
+def list_pmg_quarantine(x_api_key: str = Header(None)):
+    api_key = os.getenv("PHISHGUARD_INTERNAL_API_KEY")
+    if not api_key or x_api_key != api_key:
+        raise HTTPException(status_code=401, detail="Yetkisiz erişim")
+    password = os.getenv("PMG_PASSWORD")
+
+    if not password:
+        raise HTTPException(status_code=503, detail="PMG_PASSWORD yapılandırılmamış")
+
+    try:
+        pmg = PMGService()
+        pmg.login(password)
+
+        users = pmg.get_spam_users()
+        emails = []
+
+        for user in users:
+            for mail in pmg.get_spam_quarantine(user["mail"]):
+                emails.append({
+                    "id": mail.get("id"),
+                    "source": "pmg",
+                    "sender": mail.get("from"),
+                    "recipient": user["mail"],
+                    "subject": mail.get("subject"),
+                    "risk_score": mail.get("spamlevel"),
+                    "decision": "QUARANTINE",
+                    "created_at": mail.get("time")
+                })
+
+        return {"count": len(emails), "emails": emails}
+
+    except Exception:
+        logger.exception("PMG karantina sorgusu başarısız")
+        raise HTTPException(status_code=502, detail="PMG karantina bilgileri alınamadı")
+
+
+# Veritabanındaki karantina kayıtları (web arayüzü bunu kullanır)
 @app.get("/quarantine")
 def get_quarantine(
     limit: int = Query(default=10, ge=1, le=100),
@@ -562,3 +637,29 @@ async def analyze_email(
         if temp_path and temp_path.exists():
             temp_path.unlink()
 
+@app.get("/pmg/quarantine")
+def get_pmg_quarantine(x_api_key: str = Header(None)):
+    api_key = os.getenv("PHISHGUARD_INTERNAL_API_KEY")
+
+    if not api_key or x_api_key != api_key:
+        raise HTTPException(status_code=401, detail="Yetkisiz erişim")
+
+    password = os.getenv("PMG_PASSWORD")
+    if not password:
+        raise HTTPException(status_code=503, detail="PMG_PASSWORD yapılandırılmamış")
+
+    pmg = PMGService()
+
+    try:
+        pmg.login(password)
+        users = pmg.get_spam_users()
+        emails = []
+
+        for user in users:
+            emails.extend(pmg.get_spam_quarantine(user["mail"]))
+
+        return {"count": len(emails), "emails": emails}
+
+    except Exception:
+        logger.exception("PMG karantina sorgusu başarısız")
+        raise HTTPException(status_code=502, detail="PMG karantina bilgileri alınamadı")
