@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from fastapi import FastAPI, UploadFile, File, HTTPException, Query, Header
+from fastapi import FastAPI, UploadFile, File, HTTPException, Query, Header, BackgroundTasks
 from fastapi.middleware.cors import CORSMiddleware
 
 from sqlalchemy import func, desc, inspect, text
@@ -11,6 +11,7 @@ from sqlalchemy import func, desc, inspect, text
 from engines.email_analyzer import analyze_email_file
 from backend.services.email_service import save_analysis
 from backend.services.pmg_service import PMGService
+from backend.services.pmg_forward import forward_to_pmg
 from backend.database.connection import SessionLocal
 from backend.models.email import (
     Email,
@@ -544,6 +545,7 @@ def delete_quarantined_email(email_id: int):
 # E-posta analiz endpoint'i
 @app.post("/analyze")
 async def analyze_email(
+    background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
     check_virustotal: bool = Query(default=False)
 ):
@@ -608,6 +610,8 @@ async def analyze_email(
 
         email_id = save_analysis(result)
         result["database_id"] = email_id
+        # Yanıtı bekletmeden dosyayı PMG'ye de gönder.
+        background_tasks.add_task(forward_to_pmg, content)
 
         decision_data = result.get("decision", {})
         decision = decision_data.get("decision", "UNKNOWN")
