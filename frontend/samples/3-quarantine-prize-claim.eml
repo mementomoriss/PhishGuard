@@ -1,0 +1,41 @@
+From: =?utf-8?b?w5Zkw7xs?= Merkezi <destek@guvenlik78213.example>
+To: user@example.com
+Subject: =?utf-8?b?w5Zkw7xsw7xuw7x6IGhhesSxcjogaGVtZW4gdMSxa2xhecSxbg==?=
+Date: Tue, 22 Dec 2026 09:14:00 +0300
+Message-ID: <claim-4471@guvenlik78213.example>
+X-SPAM-LEVEL: Spam detection results:  11.4
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============3791759188445424103=="
+
+--===============3791759188445424103==
+Content-Type: multipart/alternative;
+ boundary="===============2918557704356991415=="
+
+--===============2918557704356991415==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 8bit
+
+Ödülünüzü almak için hesabınızı doğrulayın:
+http://192.0.2.44/giris/dogrula
+
+--===============2918557704356991415==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<html><body><p>=C3=96d=C3=BCl=C3=BCn=C3=BCz=C3=BC almak i=C3=A7in hesab=C4=B1=
+n=C4=B1z=C4=B1 do=C4=9Frulay=C4=B1n.</p><p><a href=3D"http://192.0.2.44/giris=
+/dogrula">https://bank.example.com</a></p><img src=3D"http://192.0.2.44/pixel=
+.gif?u=3D1" width=3D"1" height=3D"1"></body></html>
+
+--===============2918557704356991415==--
+
+--===============3791759188445424103==
+Content-Type: application/octet-stream
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="odul_formu.pdf.exe"
+MIME-Version: 1.0
+
+U3ludGhldGljIGRlbW8gYXR0YWNobWVudCwgbm90IGEgcHJvZ3JhbS4=
+
+--===============3791759188445424103==--

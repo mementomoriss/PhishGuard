@@ -1,0 +1,35 @@
+{
+  "id": 35,
+  "sender": "Ödül Merkezi <destek@guvenlik78213.example>",
+  "recipient": "user@example.com",
+  "subject": "Ödülünüz hazır: hemen tıklayın",
+  "message_id": "<claim-4471@guvenlik78213.example>",
+  "received_at": null,
+  "risk_score": 100,
+  "decision": "QUARANTINE",
+  "summary": {
+    "url_count": 2,
+    "attachment_count": 1,
+    "pmg_spam_score": 11.4
+  },
+  "urls": [
+    {
+      "url": "http://192.0.2.44/giris/dogrula",
+      "risk_score": 45,
+      "risk_level": "Yüksek yapısal risk"
+    },
+    {
+      "url": "https://bank.example.com",
+      "risk_score": 0,
+      "risk_level": "Düşük yapısal risk"
+    }
+  ],
+  "attachments": [
+    {
+      "filename": "odul_formu.pdf.exe",
+      "sha256": "e29a8a094d715436e1ef5e54aac97ff513f2035bd798dafc112d0bd3ceb2da94",
+      "scan_result": "unknown"
+    }
+  ],
+  "created_at": "2026-12-25T17:45:38.918530"
+}

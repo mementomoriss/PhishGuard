@@ -1,0 +1,67 @@
+{
+  "email": {
+    "sender": "Ödül Merkezi <destek@guvenlik78213.example>",
+    "recipient": "user@example.com",
+    "subject": "Ödülünüz hazır: hemen tıklayın",
+    "date": "Tue, 22 Dec 2026 09:14:00 +0300",
+    "message_id": "<claim-4471@guvenlik78213.example>"
+  },
+  "pmg": {
+    "spam_level": "Spam detection results:  11.4",
+    "spam_score": 11.4
+  },
+  "urls": [
+    {
+      "url": "http://192.0.2.44/giris/dogrula",
+      "domain": "192.0.2.44",
+      "registered_domain": "",
+      "protocol": "http",
+      "length": 31,
+      "domain_relation": "Karşılaştırılamadı",
+      "risk_score": 45,
+      "status": "Yüksek yapısal risk",
+      "findings": [
+        "HTTP kullanılıyor",
+        "IP adresi üzerinden bağlantı"
+      ]
+    },
+    {
+      "url": "https://bank.example.com",
+      "domain": "bank.example.com",
+      "registered_domain": "example.com",
+      "protocol": "https",
+      "length": 24,
+      "domain_relation": "Karşılaştırılamadı",
+      "risk_score": 0,
+      "status": "Düşük yapısal risk",
+      "findings": []
+    }
+  ],
+  "virustotal": [],
+  "attachments": [
+    {
+      "filename": "odul_formu.pdf.exe",
+      "content_type": "application/octet-stream",
+      "size": 41,
+      "sha256": "e29a8a094d715436e1ef5e54aac97ff513f2035bd798dafc112d0bd3ceb2da94"
+    }
+  ],
+  "summary": {
+    "url_count": 2,
+    "attachment_count": 1,
+    "pmg_spam_score": 11.4
+  },
+  "decision": {
+    "decision": "QUARANTINE",
+    "label": "Yüksek Risk / Karantinaya Al",
+    "risk_score": 100,
+    "reasons": [
+      "Gönderen alan adında şüpheli karakter örüntüsü var.",
+      "Şüpheli e-posta ifadeleri: ödül, odul, ödülünüz, odulunuz, hemen tıklayın, hemen tiklayin",
+      "Gönderen ve bağlantı alan adı farklı: guvenlik78213.example / 192.0.2.44",
+      "Orta seviyede URL riski tespit edildi.",
+      "PMG spam puanı çok yüksek."
+    ]
+  },
+  "database_id": 35
+}
