@@ -25,3 +25,8 @@ def test_html_body_is_scored(tmp_path):
 def test_module_is_not_a_prize(tmp_path):
     result = analyze(tmp_path, "Yeni ders modülü yayında.")
     assert result["decision"]["risk_score"] == 0
+
+
+def test_cargo_payment_is_flagged(tmp_path):
+    result = analyze(tmp_path, "Kargonuz beklemede, ödeme yapın.")
+    assert result["decision"]["decision"] == "TAG"

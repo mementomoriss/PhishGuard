@@ -32,6 +32,13 @@ SUSPICIOUS_KEYWORDS = [
     "verify your account",
     "account is suspended",
     "account has been suspended",
+    "ödeme yapın",
+    "kargonuz beklemede",
+    "teslimat ücreti",
+    "gümrük ücreti",
+    "kotanız doldu",
+    "hemen doğrulayın",
+    "acil işlem",
 ]
 
 
