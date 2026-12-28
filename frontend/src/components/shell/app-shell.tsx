@@ -9,6 +9,7 @@ import { LogoMark } from "./logo";
 import { NavLinks } from "./nav-links";
 import { PreferenceControls } from "./preference-controls";
 import { SettingsSheet } from "./settings";
+import { SignOut } from "./sign-out";
 import { TabBar } from "./tab-bar";
 import { TopBar } from "./top-bar";
 
@@ -41,6 +42,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </Link>
         <NavLinks />
         <div className="mt-auto flex flex-col gap-4 pt-4">
+          <SignOut />
           <div className="hidden px-2.5 xl:block">
             <PreferenceControls />
           </div>

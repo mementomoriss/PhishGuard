@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 import { IconButton } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { t } from "@/lib/texts";
+import { SignOut } from "./sign-out";
 import { BackendStatus } from "./backend-status";
 import { PreferenceControls } from "./preference-controls";
 
@@ -45,6 +46,7 @@ export function SettingsSheet() {
       <PreferenceControls />
       <div className="border-t border-line pt-4 max-md:mt-1">
         <BackendStatus />
+        <SignOut />
       </div>
     </Sheet>
   );
