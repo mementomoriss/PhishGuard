@@ -3,6 +3,7 @@ import type { Analysis } from "@/lib/domain/types";
 import { Attachments } from "./attachments";
 import { EmailDetails, EmailHeading } from "./email-details";
 import { Links } from "./links";
+import { PmgVerdict } from "./pmg-verdict";
 import { Reasons } from "./reasons";
 import { Verdict } from "./verdict";
 
@@ -31,6 +32,15 @@ export function ResultView({ analysis, source, isStoredCopy, notice, actions }: 
         <EmailHeading analysis={analysis} />
         <Verdict key={analysis.decision} analysis={analysis} actions={actions} />
       </div>
+      {analysis.email.subject && (
+        <div className="max-md:pb-4">
+          <PmgVerdict
+            key={analysis.id}
+            subject={analysis.email.subject}
+            analyzedAt={source.analyzedAt}
+          />
+        </div>
+      )}
       {notice && <div className="max-md:pb-4">{notice}</div>}
       <div className="grid gap-8 max-md:gap-0 xl:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="flex min-w-0 flex-col gap-8 max-md:gap-0">
