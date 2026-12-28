@@ -24,6 +24,14 @@ SUSPICIOUS_KEYWORDS = [
     "para kazanin",
     "ödemeniz bekliyor",
     "odemeniz bekliyor",
+    "şifrenizle giriş",
+    "şifrenizi güncelleyin",
+    "hesabınızı doğrulayın",
+    "hesabınız kapatılacak",
+    "verify your password",
+    "verify your account",
+    "account is suspended",
+    "account has been suspended",
 ]
 
 
@@ -97,16 +105,17 @@ def make_decision(analysis_result):
             )
 
     # 3. Şüpheli kelime analizi
-    normalized_keywords = [
-        normalize_text(keyword)
-        for keyword in SUSPICIOUS_KEYWORDS
-    ]
+    # "ödül" ve "odul" aynı ifadedir; bir kez sayılır.
+    unique_keywords = {}
 
+    for keyword in SUSPICIOUS_KEYWORDS:
+        unique_keywords.setdefault(normalize_text(keyword), keyword)
+
+    # Kelime başından eşleştir: "modül" içindeki "odul" sayılmaz.
     detected_keywords = [
         keyword
-        for keyword, normalized_keyword
-        in zip(SUSPICIOUS_KEYWORDS, normalized_keywords)
-        if normalized_keyword in content
+        for normalized_keyword, keyword in unique_keywords.items()
+        if re.search(r"\b" + re.escape(normalized_keyword), content)
     ]
 
     if detected_keywords:
@@ -133,7 +142,7 @@ def make_decision(analysis_result):
     ]
 
     has_reward_context = any(
-        term in content
+        re.search(r"\b" + term, content)
         for term in reward_terms
     )
 

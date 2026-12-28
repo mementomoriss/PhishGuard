@@ -2,6 +2,7 @@ import os
 from engines.decision_engine import make_decision
 from pathlib import Path
 
+from bs4 import BeautifulSoup
 from dotenv import load_dotenv
 
 from engines.email_parser import parse_eml
@@ -72,5 +73,18 @@ def analyze_email_file(eml_path, check_virustotal=True):
             "pmg_spam_score": email_data["pmg_spam_score"]
         }
     }
-    analysis_result["decision"] = make_decision(analysis_result)
+    # Gövde yalnızca puanlamaya verilir; API yanıtına eklenmez.
+    # HTML'den sadece görünen metin alınır.
+    html_text = BeautifulSoup(
+        email_data["html_body"], "html.parser"
+    ).get_text(separator=" ")
+
+    analysis_result["decision"] = make_decision({
+        **analysis_result,
+        "email": {
+            **analysis_result["email"],
+            "text_body": email_data["text_body"],
+            "html_body": html_text,
+        },
+    })
     return analysis_result
